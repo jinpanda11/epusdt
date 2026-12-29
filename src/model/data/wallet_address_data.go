@@ -136,12 +136,22 @@ func GetAvailableWalletAddress() ([]mdb.WalletAddress, error) {
 // PaymentWatchAddresses includes outstanding invoices even after their wallet is removed.
 func PaymentWatchAddresses() ([]scanner.Watch, error) {
 	var watches []scanner.Watch
-	err := dao.Mdb.Model(&mdb.Orders{}).Distinct("network, receive_address AS address").
+	if err := dao.Mdb.Model(&mdb.Orders{}).Distinct("network, receive_address AS address").
 		Where("status IN ?", []int{mdb.StatusWaitPay, mdb.StatusConfirming}).
 		Where("(pay_provider IS NULL OR pay_provider IN ?)", []string{"", mdb.PaymentProviderOnChain}).
 		Where("receive_address <> '' AND token <> '' AND actual_amount > 0").
-		Scan(&watches).Error
-	return watches, err
+		Scan(&watches).Error; err != nil {
+		return nil, err
+	}
+	var enabled []scanner.Watch
+	if err := dao.Mdb.Model(&mdb.WalletAddress{}).
+		Select("network, address").
+		Where("status = ?", mdb.TokenStatusEnable).
+		Where("address <> ''").
+		Scan(&enabled).Error; err != nil {
+		return nil, err
+	}
+	return append(watches, enabled...), nil
 }
 
 // WithReceivingWallet commits a new address assignment only while its wallet

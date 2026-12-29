@@ -30,6 +30,12 @@ func startEmbeddedScanner(ctx context.Context, path string, networks []scanner.N
 	if err != nil {
 		return config.ScannerConnection{}, nil, err
 	}
+	// Payments only need blocks observed after startup. Drop persisted progress
+	// so a restart begins at the current tip instead of catching up old blocks.
+	if err = store.SkipHistory(ctx); err != nil {
+		store.Close()
+		return config.ScannerConnection{}, nil, err
+	}
 	registry, err := scanner.NewNodeRegistry(ctx, store, networks)
 	if err != nil {
 		store.Close()

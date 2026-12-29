@@ -66,6 +66,7 @@ func RegisterRouteWithScanner(e *echo.Echo, connection config.ScannerConnection)
 	e.POST("/", func(c echo.Context) error {
 		return c.String(http.StatusOK, "hello epusdt, https://github.com/GMwalletApp/epusdt")
 	})
+	e.GET("/api.php", easyPayOrderQuery)
 
 	payRoute := e.Group("/pay")
 	payRoute.GET("/checkout-counter/:trade_id", func(ctx echo.Context) error {

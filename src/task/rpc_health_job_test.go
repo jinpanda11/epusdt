@@ -225,8 +225,8 @@ func TestProbeRpcNode_EvmHTTPRequiresHistoricalLogs(t *testing.T) {
 			if got := filters[0]["fromBlock"]; got != "0x65" {
 				t.Fatalf("fromBlock = %v, want 0x65", got)
 			}
-			if got := filters[0]["toBlock"]; got != "0x100" {
-				t.Fatalf("toBlock = %v, want 0x100", got)
+			if got := filters[0]["toBlock"]; got != "0xc8" {
+				t.Fatalf("toBlock = %v, want 0xc8", got)
 			}
 			return []interface{}{}, nil
 		default:

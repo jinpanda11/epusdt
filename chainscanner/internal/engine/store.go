@@ -341,6 +341,23 @@ func (s *Store) SeedCursor(ctx context.Context, network string, height int64) er
 	return tx.Commit()
 }
 
+// SkipHistory discards persisted scan progress so this process starts from the
+// current chain tip instead of replaying blocks missed while it was stopped.
+// It clears cursors together with any pending gaps and recorded chain edges.
+func (s *Store) SkipHistory(ctx context.Context) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	for _, stmt := range []string{"DELETE FROM cursors", "DELETE FROM scan_gaps", "DELETE FROM scan_edges"} {
+		if _, err = tx.ExecContext(ctx, stmt); err != nil {
+			return err
+		}
+	}
+	return tx.Commit()
+}
+
 // Height returns the last fully committed height or -1 before first use.
 func (s *Store) Height(ctx context.Context, network string) (int64, error) {
 	var h int64

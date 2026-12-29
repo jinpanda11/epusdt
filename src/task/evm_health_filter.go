@@ -16,11 +16,9 @@ import (
 
 var transferEventHash = common.HexToHash("0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef")
 
-func evmBackfillBatchSize(network string) int64 {
-	if network == mdb.NetworkBsc {
-		return 200
-	}
-	return 1000
+// evmBackfillBatchSize stays within the free dRPC eth_getLogs limit (100 blocks per request).
+func evmBackfillBatchSize(string) int64 {
+	return 100
 }
 func loadChainTokenContracts(network, logPrefix string) []common.Address {
 	tokens, err := data.ListEnabledChainTokensByNetwork(network)

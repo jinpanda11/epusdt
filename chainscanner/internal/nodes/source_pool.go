@@ -43,6 +43,7 @@ type SourcePool struct {
 
 type endpoint struct {
 	weight, picks              int
+	priority                   bool // operator-supplied endpoint tried before public nodes
 	fallback                   bool // operator-funded history endpoint; failed ranges only
 	lastUse                    uint64
 	measured, accepted         headSample

@@ -174,6 +174,7 @@ func (p *nodePool) refresh(ctx context.Context) error {
 		for _, n := range p.nodes {
 			row := origins[n.cfg]
 			n.weight = row.Weight
+			n.priority = row.Origin == "custom" && row.Weight > 1
 			n.fallback = row.Role == "fallback"
 			if row.ReadRetryAt > 0 && time.UnixMilli(row.ReadRetryAt).After(n.retry) {
 				n.retry = time.UnixMilli(row.ReadRetryAt)

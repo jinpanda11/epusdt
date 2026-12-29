@@ -155,6 +155,15 @@ func (p *SourcePool) pickNode(last int64, busy map[string]bool, excluded func(*e
 }
 
 func (p *SourcePool) pickRole(last int64, busy map[string]bool, excluded func(*endpoint) bool, fallback bool) (*endpoint, bool) {
+	n, waiting := p.pickRoleTier(last, busy, excluded, fallback, true)
+	if n != nil {
+		return n, waiting
+	}
+	public, publicWaiting := p.pickRoleTier(last, busy, excluded, fallback, false)
+	return public, waiting || publicWaiting
+}
+
+func (p *SourcePool) pickRoleTier(last int64, busy map[string]bool, excluded func(*endpoint) bool, fallback, priority bool) (*endpoint, bool) {
 	selected := -1
 	waiting := false
 	now := p.now()
@@ -165,7 +174,7 @@ func (p *SourcePool) pickRole(last int64, busy map[string]bool, excluded func(*e
 	for offset := range p.nodes {
 		i := (*cursor + offset) % len(p.nodes)
 		n := p.nodes[i]
-		if n.fallback != fallback || excluded(n) || now.Before(n.retry) {
+		if n.priority != priority || n.fallback != fallback || excluded(n) || now.Before(n.retry) {
 			continue
 		}
 		if busy[n.historyKey] {
